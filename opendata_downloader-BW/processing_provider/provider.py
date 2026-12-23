@@ -8,7 +8,7 @@ class GeodatenDownloadProvider(QgsProcessingProvider):
     """Processing-Provider für den OpenData Downloader BW."""
 
     def id(self):
-        return "geodaten_downloader_v2"
+        return "opendata_downloader_bw"
 
     def name(self):
         return "OpenData Downloader BW"

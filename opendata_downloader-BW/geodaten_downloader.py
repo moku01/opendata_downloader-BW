@@ -49,7 +49,7 @@ class GeodatenDownloaderPlugin:
         self.iface.addToolBarIcon(self.action)
 
     def run_dialog(self):
-        algorithm_id = "geodaten_downloader_v2:geodaten_download_V3_2"
+        algorithm_id = "opendata_downloader_bw:geodaten_download_V3_2"
         registered = QgsApplication.processingRegistry().algorithmById(algorithm_id)
         if registered is not None:
             algorithm = registered.create()
