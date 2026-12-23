@@ -1988,7 +1988,7 @@ class LGLGeodatenDownload(QgsProcessingAlgorithm):
         "?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities"
     )
 
-    USER_AGENT = "QGIS-OpenData-Downloader-BW/1.0"
+    USER_AGENT = "QGIS-OpenData-Downloader-BW/1.1"
 
     # Dateien, die in diesem Lauf erzeugt wurden (für das Löschen)
     temp_files = None
@@ -6916,7 +6916,7 @@ th,td{{border:1px solid #ccc;padding:.5rem;text-align:left}}th{{background:#eee}
             with open(manifest_path, "w", encoding="utf-8") as stream:
                 json.dump({
                     "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-                    "algorithm_version": "1.0",
+                    "algorithm_version": "1.1",
                     "selected_products": len(product_indices),
                     "successful_products": len(self.download_manifest),
                     "failed_products": [
