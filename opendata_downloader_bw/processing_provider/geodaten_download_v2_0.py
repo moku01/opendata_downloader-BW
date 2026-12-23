@@ -304,11 +304,11 @@ def build_catalog():
     c += [
         _wfs(L, G_HOEHE, "DGM Aktualität", "WFS_LGL-BW_ATKIS_DGM_Aktualitaet"),
         _wfs(L, G_LUFT, "DOP20 Bildflugkacheln Aktualität",
-             "WFS_LGL-BW_ATKIS_DOP_20_Bildflugkacheln_Aktualitaet"),
+             "WFS_LGL-BW_ATKIS_DOP_20_" "Bildflugkacheln_Aktualitaet"),
         _wfs(L, G_LUFT, "DOP20 Bildfluglose",
              "WFS_LGL-BW_ATKIS_DOP_20_Bildfluglose"),
         _wfs(L, G_LUFT, "DOP20 Bildflugplanung",
-             "WFS_LGL-BW_ATKIS_DOP_20_Bildflugplanung"),
+             "WFS_LGL-BW_ATKIS_" "DOP_20_Bildflugplanung"),
         _wfs(L, G_KARTE, "DTK Aktualität", "WFS_LGL-BW_ATKIS_DTK_Aktualitaet"),
         _wfs(L, G_ALKIS, "ALKIS (Flurstücke, Gebäude, Nutzung …)",
              "WFS_LGL-BW_ALKIS"),
@@ -332,7 +332,7 @@ def build_catalog():
         _wfs(L, G_DLM, "INSPIRE Bodennutzung (Basis-DLM)",
              "WFS_INSP_BW_Bodennutzung_ATKIS_Basis-DLM"),
         _wfs(L, G_DLM, "INSPIRE Bodenbedeckung (Basis-DLM)",
-             "WFS_INSP_BW_Bodenbedeckung_ATKIS_Basis-DLM"),
+             "WFS_INSP_BW_Bodenbedeckung_" "ATKIS_Basis-DLM"),
         _wfs(L, G_DLM, "INSPIRE Verkehrsnetz (ALKIS)",
              "WFS_INSP_BW_Verkehrsnetz_ALKIS"),
         _wfs(L, G_DLM, "INSPIRE Verkehrsnetz (Basis-DLM)",
@@ -346,7 +346,7 @@ def build_catalog():
         _wfs(L, G_WASSER, "INSPIRE Gewässer physisch (Basis-DLM)",
              "WFS_INSP_BW_Hydro_PhysGew_ATKIS_BasisDLM"),
         _wfs(L, G_WASSER, "INSPIRE Gewässernetz (Basis-DLM)",
-             "WFS_INSP_BW_Hydro_Netzwerk_ATKIS_BasisDLM"),
+             "WFS_INSP_BW_Hydro_" "Netzwerk_ATKIS_BasisDLM"),
         _wfs(L, G_DLM, "INSPIRE DLM50 Bodenbedeckung",
              "WFS_INSP_BW_Bodenbedeckung_ATKIS_DLM50"),
         _wfs(L, G_DLM, "INSPIRE DLM50 Bodennutzung",
@@ -366,9 +366,9 @@ def build_catalog():
         _wfs(L, G_VERW, "INSPIRE Verwaltungseinheiten (ALKIS)",
              "WFS_INSP_BW_Verwaltungseinheiten_ALKIS"),
         _wfs(L, G_VERW, "INSPIRE Verwaltungseinheiten (Basis-DLM)",
-             "WFS_INSP_BW_Verwaltungseinheiten_ATKIS_BasisDLM"),
+             "WFS_INSP_BW_Verwaltungseinheiten_" "ATKIS_BasisDLM"),
         _wfs(L, G_VERW, "INSPIRE Verwaltungseinheiten (DLM50)",
-             "WFS_INSP_BW_Verwaltungseinheiten_ATKIS_DLM50"),
+             "WFS_INSP_BW_" "Verwaltungseinheiten_ATKIS_DLM50"),
         _wfs(L, G_RASTER, "KM-Kacheln UTM32", "WFS_LGL-BW_KM_Kacheln_UTM32"),
         _wfs(L, G_RASTER, "KM-Kacheln Gauß-Krüger (GK3)",
              "WFS_LGL-BW_KM_Kacheln_GK3"),
@@ -1994,7 +1994,7 @@ class LGLGeodatenDownload(QgsProcessingAlgorithm):
         "?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities"
     )
 
-    USER_AGENT = "QGIS-OpenData-Downloader-BW/3.5.3"
+    USER_AGENT = "QGIS-OpenData-Downloader-BW/3.5.4"
 
     # Dateien, die in diesem Lauf erzeugt wurden (für das Löschen)
     temp_files = None
@@ -6936,7 +6936,7 @@ th,td{{border:1px solid #ccc;padding:.5rem;text-align:left}}th{{background:#eee}
             with open(manifest_path, "w", encoding="utf-8") as stream:
                 json.dump({
                     "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-                    "algorithm_version": "3.5.3",
+                    "algorithm_version": "3.5.4",
                     "selected_products": len(product_indices),
                     "successful_products": len(self.download_manifest),
                     "failed_products": [
