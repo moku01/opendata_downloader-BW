@@ -7,13 +7,13 @@ FILTER_GROUP and PRODUCT. This keeps the original autocomplete, filter
 linkage, multi-select, favourites, history and selection import/export.
 """
 
+from contextlib import suppress
 from qgis import gui
 from qgis.core import (
     Qgis,
     QgsApplication,
     QgsProcessingAlgRunnerTask,
     QgsProcessingFeedback,
-    QgsProcessingParameterDefinition,
     QgsProject,
 )
 from qgis.PyQt.QtCore import Qt, QTimer
@@ -158,10 +158,8 @@ class TabbedGeodatenDialog(gui.QgsProcessingAlgorithmDialogBase):
         if product_wrapper is not None:
             signal = getattr(product_wrapper, "widgetValueHasChanged", None)
             if signal is not None:
-                try:
+                with suppress(Exception):
                     signal.connect(self._update_conditional_fields_visibility)
-                except Exception:
-                    pass
         self._update_conditional_fields_visibility()
         self.setMainWidget(self.panel)
 

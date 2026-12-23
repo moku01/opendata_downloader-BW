@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from contextlib import suppress
 import os
 
 from qgis.core import QgsApplication
@@ -95,10 +96,8 @@ class GeodatenDownloaderPlugin:
             self.iface.removeToolBarIcon(self.action)
             self.action = None
         if getattr(self, "_dialog", None) is not None:
-            try:
+            with suppress(Exception):
                 self._dialog.close()
-            except Exception:
-                pass
             self._dialog = None
         if self.provider is not None:
             QgsApplication.processingRegistry().removeProvider(self.provider)

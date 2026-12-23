@@ -40,6 +40,7 @@ Datenquellen: LGL, www.lgl-bw.de (dl-de/by-2-0);
 LUBW, www.lubw.baden-wuerttemberg.de (Nutzungsbedingungen UIS)
 """
 
+from contextlib import suppress
 import os
 import re
 import math
@@ -48,8 +49,9 @@ import time
 import shutil
 import inspect
 import zipfile
-import xml.etree.ElementTree as ET
-from xml.sax.saxutils import escape as xml_escape
+from html import escape as html_escape
+
+from . import safe_xml as ET
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -59,22 +61,19 @@ from urllib.parse import quote, unquote
 
 def _inat_debug_log(message):
     """Schreibt iNaturalist-Diagnose dauerhaft, auch bei hartem QGIS-Absturz."""
-    try:
+    with suppress(Exception):
         log_dir = os.environ.get("TEMP") or os.path.expanduser("~")
         log_path = os.path.join(log_dir, "geodaten_downloader_inaturalist_debug.log")
         with open(log_path, "a", encoding="utf-8") as log_file:
             log_file.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} | {message}\n")
             log_file.flush()
             os.fsync(log_file.fileno())
-    except Exception:
-        pass
 
 from osgeo import gdal, ogr
 from qgis.PyQt.QtGui import QColor, QStandardItemModel, QStandardItem
 
 from qgis.core import (
     Qgis,
-    QgsProcessing,
     QgsProcessingAlgorithm,
     QgsProcessingContext,
     QgsCoordinateTransformContext,
@@ -1146,9 +1145,10 @@ if HAS_WRAPPER:
                 return
 
             for wrapper in wrappers:
-                try:
+                name = None
+                with suppress(Exception):
                     name = wrapper.parameterDefinition().name()
-                except Exception:
+                if name is None:
                     continue
                 if name in watch:
                     self._filters[name] = wrapper
@@ -1173,10 +1173,8 @@ if HAS_WRAPPER:
                 # Gespeichertes Produkt passt nicht zu den Filtern:
                 # Filter zurücksetzen, damit es sichtbar wird.
                 for wrapper in self._filters.values():
-                    try:
+                    with suppress(Exception):
                         wrapper.setValue(0)
-                    except Exception:
-                        pass
                 self._fill()
                 position = self._combo.findData(index)
 
@@ -1367,9 +1365,10 @@ if HAS_WRAPPER:
             if not self._filtering:
                 return
             for wrapper in wrappers:
-                try:
+                name = None
+                with suppress(Exception):
                     name = wrapper.parameterDefinition().name()
-                except Exception:
+                if name is None:
                     continue
                 if name in (P_FILTER_SERVICE, P_FILTER_SOURCE, P_FILTER_GROUP):
                     self._filters[name] = wrapper
@@ -1529,10 +1528,8 @@ if HAS_WRAPPER:
             completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
             completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
             completer.setCompletionRole(Qt.ItemDataRole.UserRole + 1)
-            try:
+            with suppress(Exception):
                 completer.setFilterMode(Qt.MatchFlag.MatchContains)
-            except Exception:
-                pass
             combo.setCompleter(completer)
             combo.lineEdit().textEdited.connect(proxy.setFilterFixedString)
 
@@ -1650,9 +1647,10 @@ if HAS_WRAPPER:
 
         def postInitialize(self, wrappers):
             for wrapper in wrappers:
-                try:
+                name = None
+                with suppress(Exception):
                     name = wrapper.parameterDefinition().name()
-                except Exception:
+                if name is None:
                     continue
                 if name in (
                     P_FILTER_SERVICE, P_FILTER_SOURCE, P_FILTER_GROUP, P_PRODUCT
@@ -1661,7 +1659,7 @@ if HAS_WRAPPER:
 
         def _product_index_from_model_index(self, model_index):
             """Löst den Trefferindex unabhängig vom Qt-Proxy-Modell auf."""
-            try:
+            with suppress(Exception):
                 if not model_index.isValid():
                     return None
                 model = model_index.model()
@@ -1670,8 +1668,6 @@ if HAS_WRAPPER:
                 value = model_index.data(Qt.ItemDataRole.UserRole)
                 if value is not None:
                     return int(value)
-            except Exception:
-                pass
             return None
 
         def _select_suggestion_index(self, model_index):
@@ -1878,10 +1874,8 @@ if HAS_QT_CONTROL:
             if app is None:
                 return False
             # Die Instanz wird vom Processing-Thread in den GUI-Thread verschoben.
-            try:
+            with suppress(Exception):
                 self.moveToThread(app.thread())
-            except Exception:
-                pass
             self.show_requested.emit(self._products)
             return True
 
@@ -2518,18 +2512,14 @@ class LGLGeodatenDownload(QgsProcessingAlgorithm):
                 name, context.project(), name
             )
 
-            try:
+            with suppress(Exception):
                 details.groupName = group
-            except Exception:
-                pass
 
             # QGIS 3.32+: höhere Sortierschlüssel werden oberhalb bereits
             # vorhandener Layer eingefügt. So liegen neue Ergebnisse auch
             # über vorhandenen Hintergrundkarten.
-            try:
+            with suppress(Exception):
                 details.layerSortKey = 1000
-            except Exception:
-                pass
 
             context.addLayerToLoadOnCompletion(layer.id(), details)
 
@@ -2730,10 +2720,8 @@ class LGLGeodatenDownload(QgsProcessingAlgorithm):
 
         except Exception:
             source = None
-            try:
+            with suppress(Exception):
                 target_ds = None
-            except Exception:
-                pass
             try:
                 if os.path.exists(temp_path):
                     os.remove(temp_path)
@@ -3093,7 +3081,7 @@ class LGLGeodatenDownload(QgsProcessingAlgorithm):
         # Vorhandene ZIP-Datei prüfen
         if os.path.exists(zip_path):
 
-            try:
+            with suppress(Exception):
 
                 with zipfile.ZipFile(zip_path, "r") as archive:
 
@@ -3106,9 +3094,6 @@ class LGLGeodatenDownload(QgsProcessingAlgorithm):
                         self.track(zip_path)
 
                         return zip_path
-
-            except Exception:
-                pass
 
             os.remove(zip_path)
 
@@ -4881,7 +4866,7 @@ class LGLGeodatenDownload(QgsProcessingAlgorithm):
                                 break
                         layer_info["geometry_readable"] = geometry_ok
                         record["layers"].append(layer_info)
-                        try:
+                        with suppress(Exception):
                             extent = lyr.GetExtent()
                             if extent and aoi_geometry is not None:
                                 aoi_rect = aoi_geometry.boundingBox()
@@ -4889,8 +4874,6 @@ class LGLGeodatenDownload(QgsProcessingAlgorithm):
                                     extent[1] < aoi_rect.xMinimum() or extent[0] > aoi_rect.xMaximum()
                                     or extent[3] < aoi_rect.yMinimum() or extent[2] > aoi_rect.yMaximum()
                                 )
-                        except Exception:
-                            pass
                     record["geometry_readable"] = geometry_ok
                     dataset = None
                 else:
@@ -5287,9 +5270,10 @@ th,td{{border:1px solid #ccc;padding:.5rem;text-align:left}}th{{background:#eee}
                     location = obs.get("location")
                     if not location:
                         continue
-                    try:
+                    lat = lon = None
+                    with suppress(Exception):
                         lat, lon = [float(v) for v in location.split(",")]
-                    except Exception:
+                    if lat is None:
                         continue
                     taxon = obs.get("taxon") or {}
                     user = obs.get("user") or {}
@@ -5919,12 +5903,12 @@ th,td{{border:1px solid #ccc;padding:.5rem;text-align:left}}th{{background:#eee}
 
         xml = f"""<GDAL_WMS>
   <Service name="WMS">
-    <Version>{xml_escape(version)}</Version>
-    <ServerUrl>{xml_escape(server_url)}</ServerUrl>
+    <Version>{html_escape(version, quote=False)}</Version>
+    <ServerUrl>{html_escape(server_url, quote=False)}</ServerUrl>
     <{crs_tag}>{crs}</{crs_tag}>
-    <ImageFormat>{xml_escape(image_format)}</ImageFormat>
+    <ImageFormat>{html_escape(image_format, quote=False)}</ImageFormat>
     <Transparent>TRUE</Transparent>
-    <Layers>{xml_escape(",".join(layer_names))}</Layers>
+    <Layers>{html_escape(",".join(layer_names), quote=False)}</Layers>
     <Styles>{"," * (len(layer_names) - 1)}</Styles>
   </Service>
   <DataWindow>
@@ -5942,7 +5926,7 @@ th,td{{border:1px solid #ccc;padding:.5rem;text-align:left}}th{{background:#eee}
   <OverviewCount>0</OverviewCount>
   <MaxConnections>4</MaxConnections>
   <Timeout>120</Timeout>
-  <UserAgent>{xml_escape(self.USER_AGENT)}</UserAgent>
+  <UserAgent>{html_escape(self.USER_AGENT, quote=False)}</UserAgent>
   <ZeroBlockHttpCodes>204,404</ZeroBlockHttpCodes>
   <ZeroBlockOnServerException>true</ZeroBlockOnServerException>
 </GDAL_WMS>
@@ -6532,13 +6516,11 @@ th,td{{border:1px solid #ccc;padding:.5rem;text-align:left}}th{{background:#eee}
         """Vorabprüfung plus Vergleich mit dem letzten Downloadmanifest."""
         previous = {}
         manifest_path = os.path.join(output_root, "download_manifest.json")
-        try:
+        with suppress(Exception):
             with open(manifest_path, "r", encoding="utf-8") as stream:
                 manifest = json.load(stream)
             for entry in manifest.get("downloads", []):
                 previous[(entry.get("catalog_label"), entry.get("source_url"))] = entry
-        except Exception:
-            pass
         checks = []
         feedback.pushInfo("Vorprüfung: Erreichbarkeit und räumliche Abdeckung ...")
         for idx in product_indices:
@@ -6793,10 +6775,8 @@ th,td{{border:1px solid #ccc;padding:.5rem;text-align:left}}th{{background:#eee}
                 os.makedirs(product_dir, exist_ok=True)
 
             feedback.setProgress(min(99, int((number - 1) * 100 / max(len(product_indices), number))))
-            try:
+            with suppress(Exception):
                 feedback.setProgressText(f"Datensatz {number}/{len(product_indices)}: {product['name']}")
-            except Exception:
-                pass
             feedback.pushInfo("=" * 58)
             feedback.pushInfo(
                 f"Sammeldownload {number}/{len(product_indices)}: {product['label']}"
