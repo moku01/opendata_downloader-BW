@@ -1,4 +1,4 @@
-plugin_path: opendata_downloader-BW
+plugin_path: opendata_downloader_bw
 github_organization_slug: moku01
 project_slug: opendata_downloader-BW
 changelog_include: false
