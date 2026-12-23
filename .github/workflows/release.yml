@@ -1,0 +1,26 @@
+# Publishes a new version to plugins.qgis.org when a GitHub release is published.
+# Needs the repository secret QGIS_TOKEN (plugins.qgis.org > your plugin > Tokens).
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install qgis-plugin-ci==2.11.1
+      - name: Package and upload
+        env:
+          GH_TOKEN_RELEASE: ${{ secrets.GITHUB_TOKEN }}
+          QGIS_TOKEN: ${{ secrets.QGIS_TOKEN }}
+        run: >
+          qgis-plugin-ci release "${GITHUB_REF_NAME#v}"
+          --release-tag "$GITHUB_REF_NAME"
+          --github-token "$GH_TOKEN_RELEASE"
+          --qgis-token "$QGIS_TOKEN"
